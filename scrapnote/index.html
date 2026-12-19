@@ -204,6 +204,12 @@ html.fs43-l .body{font-size:18.5px;line-height:1.8}html.fs43-xl .body{font-size:
 .ocr43 small{color:var(--mute);font-size:13px}
 .qsbtn43 kbd{display:none}
 .gver43{display:block;margin:14px auto 0;min-height:32px;padding:0 10px;font-size:12px;color:var(--mute);opacity:.7;background:none;border:0}
+.mkph43{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px;scroll-snap-type:x mandatory}
+.mkph43 button{flex:none;width:96px;height:96px;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);scroll-snap-align:start}
+.mkph43 img{width:100%;height:100%;object-fit:cover;display:block}
+.mkph43 span{flex:none;align-self:center;color:var(--mute);font-size:13px;padding:0 6px}
+.mkno43{margin:6px 0;color:var(--mute);font-size:13px}
+.mkpb43{margin:2px 0 6px}
 </style>
 <script>try{document.fonts&&['400','600','700','800'].forEach(w=>document.fonts.load(w+' 16px Pretendard'))}catch(e){}</script>
 </head>
@@ -2792,7 +2798,7 @@ $('pane').addEventListener('click',async e=>{const b=e.target.closest('[data-bk]
 const GATE=!(window.claude&&!window.Android);
 const SY={url:'',token:'',user:null,rev:0,last:0,on:false,err:'',key:'',pending:0};let OUT={},MOD={},syncing=false,syncT=null;
 try{Object.assign(SY,JSON.parse(LSX.getItem('scrap.sync'))||{});OUT=JSON.parse(LSX.getItem('scrap.outbox'))||{};MOD=JSON.parse(LSX.getItem('scrap.mod'))||{}}catch{}
-if(SY.on&&!SY.token){SY.on=false;SY.rev=0}
+if(SY.on&&!SY.token&&!SY.tk){SY.on=false;SY.rev=0}
 const DEF_SYNC_URL='https://cyzdqlhygqoyqahieukb.supabase.co/functions/v1/hyper-function';if(!SY.url&&DEF_SYNC_URL)SY.url=DEF_SYNC_URL;
 const LP=(()=>{try{return JSON.parse(LSX.getItem('scrap.login'))||{}}catch{return{}}})();const lpSave=()=>{try{LSX.setItem('scrap.login',JSON.stringify(LP))}catch{}};
 const pwEnc=t=>btoa(unescape(encodeURIComponent('dw:'+t))).split('').reverse().join(''),pwDec=t=>{try{const x=decodeURIComponent(escape(atob(String(t||'').split('').reverse().join(''))));return x.startsWith('dw:')?x.slice(3):''}catch{return''}};
@@ -3232,7 +3238,7 @@ async function pwOpen(s){if(!s)return'';if(!String(s).startsWith('v3:'))return p
 const pwGet=()=>PWC!=null?PWC:(String(LP.pw||'').startsWith('v3:')?'':pwDec(LP.pw));
 function pwSave(t){PWC=t||'';if(!t){LP.pw='';lpSave();return}pwLock(t).then(s=>{if(LP.spw){LP.pw=s;lpSave()}})}
 const PW_READY=Promise.race([(async()=>{if(!LP.pw)return;PWC=await pwOpen(LP.pw);if(PWC&&!String(LP.pw).startsWith('v3:')&&LP.spw){LP.pw=await pwLock(PWC);lpSave()}})().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
-const TK_READY=Promise.race([(async()=>{if(SY.tk&&!SY.token)SY.token=await pwOpen(SY.tk);SY._tkP=SY.tk?SY.token:null})().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{SY._tkR=true;tk43()});
+const TK_READY=Promise.race([(async()=>{if(SY.tk&&!SY.token)SY.token=await pwOpen(SY.tk);SY._tkP=SY.tk?SY.token:null})().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{SY._tkR=true;if(!SY.token&&SY.on){SY.on=false;SY.rev=0}tk43()});
 
 /* 공통 */
 function goList(f){try{setTimeout(bnav)}catch(e){}flush();S.f=f||{kind:'all'};S.view='note';S.cur=null;$('pane').hidden=true;app.classList.remove('editing');loadEditor();renderAll()}
@@ -7637,6 +7643,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bn43]');if
     if(SY.url){try{const j=await api({op:'ping'});if(j&&j.ok&&j.hasDev){G.msg='운영자 계정이 이미 있습니다. 운영자 아이디로 로그인하세요.';G.ok='';return renderGate()}}catch(e){}}
     G.mode='dev';G.srv='';G.msg='';return renderGate()}
   return _ga2(a)}}
+/* 서버가 앱에 들어 있으면 로그인 필수: 「로그인 없이 써 보기」 없애고, 예전에 눌러 둔 것도 지움.
+   한 번 로그인하면 로그아웃하기 전까지 자동 로그인 유지(서버 접속표는 기기 안에 암호화해 보관, 30일 안 쓰면 다시 로그인). */
+const MUSTLOGIN43=!!(CLOUD&&DEF_SYNC_URL);
+if(MUSTLOGIN43){try{LSX.removeItem('scrap.localOnly')}catch(e){}if(!SY.url)SY.url=DEF_SYNC_URL}
+{const _gh3=gateHtml;gateHtml=function(){let h=_gh3();if(MUSTLOGIN43&&G.mode==='login')h=h.replace(/<div class="gfoot"><button data-g="local">[^<]*<\/button><\/div>/,'');return h}}
+{const _ga3=gateAct;gateAct=async function(a){if(a==='local'&&MUSTLOGIN43)return;return _ga3(a)}}
+/* 시세 장터: 글마다 사진 (보는 사람이 눌러서 크게 · 넘겨 보며 판단) */
+{const _mc=mkCard;mkCard=function(n){let h=_mc(n);const L=(n.photos||[]).map((p,i)=>({p,i})).filter(x=>PH.get(x.p.id)),ed=canEditN(n)&&S.view==='market';
+  const strip=L.length?`<div class="mkph43">${L.slice(0,6).map(({p,i},k)=>`<button type="button" data-a43="ph:${esc(n.id)}:${i}" aria-label="사진 ${k+1} 크게 보기"><img src="${PH.get(p.id)}" alt="${esc(p.alt||'장터 글 사진 '+(k+1))}" loading="lazy"></button>`).join('')}${L.length>6?`<span>+${L.length-6}</span>`:''}</div>`
+    :`<p class="mkno43">${ed?'사진이 없어요. 물건 사진을 넣으면 보는 사람이 상태를 보고 판단할 수 있어요.':'사진 없음'}</p>`;
+  const btn=ed?`<button class="btn sm mkpb43" data-a43="mkph:${esc(n.id)}">📷 사진 ${L.length?'추가':'넣기'}</button>`:'';
+  return h.replace('<div class="mkf">',strip+btn+'<div class="mkf">')}}
+{const _rp=renderPhotos;renderPhotos=function(){const r=_rp.apply(this,arguments);try{if(S.view==='market')renderPane()}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a43^="mkph:"]');if(!b)return;const n=S.notes.get(b.dataset.a43.slice(5));if(n)phAdd(n)});
 
 showSplash();applyBrand();showView('start');Promise.all([PW_READY,TK_READY]).then(()=>init(),()=>init());
 }
